@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Junk Cleaner</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; padding: 16px; background: #1e1e1e; color: #ddd; }
+  #topbar { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
+  input[type=text] { flex: 1; padding: 6px; background: #2a2a2a; border: 1px solid #444; color: #ddd; }
+  button { padding: 6px 12px; cursor: pointer; background: #333; color: #ddd; border: 1px solid #555; }
+  button:hover { background: #444; }
+  button:disabled { opacity: 0.5; cursor: default; }
+  #deleteBtn { background: #7a1f1f; border-color: #a33; }
+  #deleteBtn:hover { background: #922; }
+  #summary { margin-bottom: 8px; color: #999; font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #333; }
+  th { color: #999; font-weight: normal; }
+  tr:hover { background: #262626; }
+  .size { text-align: right; white-space: nowrap; }
+  .path { color: #888; font-size: 11px; word-break: break-all; }
+  .tag { display: inline-block; padding: 1px 6px; border-radius: 3px; background: #333; font-size: 11px; }
+  #status { margin-top: 10px; color: #999; font-size: 13px; }
+</style>
+</head>
+<body>
+
+<div id="topbar">
+  <input type="text" id="folderPath" placeholder="No folder selected" readonly>
+  <button id="pickBtn">Choose Folder</button>
+  <button id="scanBtn" disabled>Scan</button>
+  <button id="deleteBtn" disabled>Delete Selected</button>
+</div>
+
+<div id="summary"></div>
+
+<table id="resultsTable" style="display:none">
+  <thead>
+    <tr>
+      <th><input type="checkbox" id="selectAll"></th>
+      <th>Project</th>
+      <th>Type</th>
+      <th>Path</th>
+      <th class="size">Size</th>
+    </tr>
+  </thead>
+  <tbody id="resultsBody"></tbody>
+</table>
+
+<div id="status"></div>
+
+<script src="renderer.js"></script>
+</body>
+</html>

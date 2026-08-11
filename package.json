@@ -1,0 +1,16 @@
+{
+  "name": "junk-cleaner",
+  "version": "1.0.0",
+  "description": "Find and delete node_modules, .venv, dist, build etc from your Code folder",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "dependencies": {
+    "fast-glob": "^3.3.2",
+    "rimraf": "^5.0.5"
+  },
+  "devDependencies": {
+    "electron": "^30.0.0"
+  }
+}
