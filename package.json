@@ -4,12 +4,25 @@
   "description": "Find and delete node_modules, .venv, dist, build etc from your Code folder",
   "main": "src/main.js",
   "scripts": {
-    "start": "electron ."
+    "start": "electron .",
+    "dist": "electron-builder"
+  },
+  "build": {
+    "appId": "com.sanchit.junkcleaner",
+    "productName": "Junk Cleaner",
+    "win": {
+      "target": "nsis"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ]
   },
   "dependencies": {
     "rimraf": "^5.0.5"
   },
   "devDependencies": {
-    "electron": "^30.0.0"
+    "electron": "^30.0.0",
+    "electron-builder": "^26.15.3"
   }
 }
