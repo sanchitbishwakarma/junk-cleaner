@@ -1,9 +1,10 @@
-const { app, BrowserWindow, ipcMain, dialog } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, Menu } = require('electron');
 const path = require('path');
 const fs = require('fs');
-const fg = require('fast-glob');
 const { rimraf } = require('rimraf');
 
+// Order matters: if a folder in here is matched, we stop descending into it.
+// venv/node_modules etc are "terminal" - nothing inside them is worth scanning.
 const TARGETS = [
   'node_modules',
   '.venv',
@@ -23,8 +24,8 @@ let win;
 
 function createWindow() {
   win = new BrowserWindow({
-    width: 900,
-    height: 700,
+    width: 1000,
+    height: 720,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -32,6 +33,21 @@ function createWindow() {
     }
   });
   win.loadFile(path.join(__dirname, 'index.html'));
+
+  const menu = Menu.buildFromTemplate([
+    {
+      label: 'View',
+      submenu: [
+        { role: 'zoomIn', accelerator: 'CmdOrCtrl+=' },
+        { role: 'zoomIn', accelerator: 'CmdOrCtrl+Plus', visible: false },
+        { role: 'zoomOut', accelerator: 'CmdOrCtrl+-' },
+        { role: 'resetZoom', accelerator: 'CmdOrCtrl+0' },
+        { role: 'reload' },
+        { role: 'toggleDevTools' }
+      ]
+    }
+  ]);
+  Menu.setApplicationMenu(menu);
 }
 
 app.whenReady().then(createWindow);
@@ -84,22 +100,38 @@ function findProjectName(matchPath) {
   return path.basename(path.dirname(matchPath));
 }
 
+const TARGET_SET = new Set(TARGETS);
+
+// Manual walk instead of fast-glob: the moment we hit a target folder we
+// record it and DO NOT recurse into it. venv/node_modules/__pycache__ can
+// contain tens of thousands of files - descending into them is pure waste.
+function walkAndCollect(dir, results, depth) {
+  if (depth > 15) return;
+  let entries;
+  try {
+    entries = fs.readdirSync(dir, { withFileTypes: true });
+  } catch {
+    return;
+  }
+
+  for (const entry of entries) {
+    if (!entry.isDirectory()) continue;
+    const full = path.join(dir, entry.name);
+
+    if (TARGET_SET.has(entry.name)) {
+      results.push(full);
+      continue; // pruned - do not descend
+    }
+
+    walkAndCollect(full, results, depth + 1);
+  }
+}
+
 ipcMain.handle('scan', async (event, rootDir) => {
-  const pattern = TARGETS.map(t => `**/${t}`);
-  const matches = await fg(pattern, {
-    cwd: rootDir,
-    onlyDirectories: true,
-    absolute: true,
-    deep: 12,
-    ignore: TARGETS.map(t => `**/${t}/**/${t}`)
-  });
+  const matches = [];
+  walkAndCollect(rootDir, matches, 0);
 
-  // dedupe + strip nested matches (e.g. dist inside node_modules)
-  const filtered = matches.filter(m => {
-    return !matches.some(other => other !== m && m.startsWith(other + path.sep));
-  });
-
-  const results = filtered.map(m => {
+  const results = matches.map(m => {
     const folderName = path.basename(m);
     return {
       path: m,

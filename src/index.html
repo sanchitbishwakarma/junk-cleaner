@@ -13,6 +13,9 @@
   #deleteBtn { background: #7a1f1f; border-color: #a33; }
   #deleteBtn:hover { background: #922; }
   #summary { margin-bottom: 8px; color: #999; font-size: 13px; }
+  #filters { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+  .filterBtn { padding: 4px 10px; font-size: 12px; background: #2a2a2a; border: 1px solid #444; color: #aaa; }
+  .filterBtn.active { background: #3a5a8a; border-color: #4a6fae; color: #fff; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
   th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #333; }
   th { color: #999; font-weight: normal; }
@@ -21,6 +24,9 @@
   .path { color: #888; font-size: 11px; word-break: break-all; }
   .tag { display: inline-block; padding: 1px 6px; border-radius: 3px; background: #333; font-size: 11px; }
   #status { margin-top: 10px; color: #999; font-size: 13px; }
+  #pagination { display: flex; gap: 6px; align-items: center; margin-top: 12px; font-size: 13px; color: #999; }
+  #pagination button { padding: 4px 10px; }
+  #watermark { position: fixed; bottom: 8px; right: 12px; font-size: 11px; color: #555; user-select: none; }
 </style>
 </head>
 <body>
@@ -33,6 +39,7 @@
 </div>
 
 <div id="summary"></div>
+<div id="filters"></div>
 
 <table id="resultsTable" style="display:none">
   <thead>
@@ -47,7 +54,11 @@
   <tbody id="resultsBody"></tbody>
 </table>
 
+<div id="pagination" style="display:none"></div>
+
 <div id="status"></div>
+
+<div id="watermark">Made by <a href="http://github.com/sanchitbishwakarma" target="_blank">@Sanchit</a></div>
 
 <script src="renderer.js"></script>
 </body>
